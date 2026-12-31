@@ -4,7 +4,7 @@ import { cookieToJson } from "../core/cookie";
 import type { NeteaseModule } from "../core/types";
 
 /**
- * 按 NCM 客户端日志协议发送单条日志，开始和结束由播放流程分别调用
+ * 按 NCM macOS 客户端日志协议发送单条日志，开始和结束由播放流程分别调用
  * @param query - 资源标识、日志动作和实际收听秒数
  * @param request - 公共请求层
  * @returns 服务端原始日志响应

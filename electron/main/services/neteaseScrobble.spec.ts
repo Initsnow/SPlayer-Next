@@ -46,7 +46,7 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 describe("播放日志轮次", () => {
-  it("原版日志把播放来源和来源 ID 传给 scrobble", async () => {
+  it("macOS 客户端日志把播放来源和来源 ID 传给 scrobble", async () => {
     service.onTrackLoaded(
       track,
       { provider: "netease", originType: "playlist", originId: "456" },

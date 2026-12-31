@@ -19,7 +19,7 @@ let current: PlaybackRound | null = null;
 let isPlaying = false;
 
 /**
- * 轮次固定使用开始时选择的协议，原版日志发送两个动作，NCBL 在结算时上传
+ * 轮次固定使用开始时选择的协议，macOS 客户端日志发送两个动作，NCBL 在结算时上传
  * @param round - 本轮轻量曲目信息与所属账号
  * @param action - 本轮开始或结束动作
  * @param playedMs - 结束时累计的实际播放毫秒数

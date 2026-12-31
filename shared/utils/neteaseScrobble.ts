@@ -21,11 +21,11 @@ export interface NeteaseScrobbleTrack {
 }
 
 /**
- * 按协议提取日志元数据，原版日志保留轻量来源，NCBL 另附音质等桌面字段
+ * 按协议提取日志元数据，macOS 客户端日志保留轻量来源，NCBL 另附音质等桌面字段
  * @param track - 当前播放曲目
  * @param context - 播放来源上下文
  * @param durationMs - 引擎确认后的时长
- * @param mode - 上报协议，默认为原版日志
+ * @param mode - 上报协议，默认为 macOS 客户端日志
  * @returns 平台资源的轻量日志信息，其余来源返回 null
  */
 export const toNeteaseScrobbleTrack = (
