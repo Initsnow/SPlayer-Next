@@ -46,6 +46,22 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 describe("播放日志轮次", () => {
+  it("原版日志把播放来源和来源 ID 传给 scrobble", async () => {
+    service.onTrackLoaded(
+      track,
+      { provider: "netease", originType: "playlist", originId: "456" },
+      256000,
+      true,
+    );
+    expect(mocks.call).toHaveBeenCalledWith("scrobble", {
+      id: "123",
+      resourceType: "song",
+      action: "startplay",
+      source: "list",
+      sourceid: "456",
+      cookie: { MUSIC_U: "account-a" },
+    });
+  });
   it("NCBL 保留来源元数据，仅在结算时上报且轮次内切换设置不改变协议", async () => {
     mocks.mode = "ncbl";
     service.onTrackLoaded(
@@ -80,7 +96,7 @@ describe("播放日志轮次", () => {
       cookie: { MUSIC_U: "account-a" },
     });
     service.onTrackLoaded(track, undefined, 256000, true);
-    expect(reports("startPlay")).toHaveLength(1);
+    expect(reports("startplay")).toHaveLength(1);
   });
   it("NCBL 单曲循环每轮仅结算一次，保留修正后的循环计时", async () => {
     mocks.mode = "ncbl";
@@ -99,7 +115,7 @@ describe("播放日志轮次", () => {
   });
   it("开始立即上报，播放过半不提交结束日志，完整收听只结算一次完整时长", async () => {
     service.onTrackLoaded(track, undefined, 256000, true);
-    expect(reports("startPlay")).toHaveLength(1);
+    expect(reports("startplay")).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(128000);
     service.onPosition(128000);
     expect(reports("play")).toHaveLength(0);
@@ -110,7 +126,7 @@ describe("播放日志轮次", () => {
     service.onEnded();
     service.onState(false);
     service.onEnded();
-    expect(reports("startPlay")).toHaveLength(1);
+    expect(reports("startplay")).toHaveLength(1);
     expect(reports("play").map((p) => p.time)).toEqual([256]);
   });
   it("短时间切歌也按实际收听时长发送日志，由服务端决定是否计数", async () => {
@@ -118,7 +134,7 @@ describe("播放日志轮次", () => {
     await vi.advanceTimersByTimeAsync(12000);
     service.onTrackLoaded({ ...track, id: "456" }, undefined, 180000, true);
     expect(reports("play").map((p) => [p.id, p.time])).toEqual([["123", 12]]);
-    expect(reports("startPlay").map((p) => p.id)).toEqual(["123", "456"]);
+    expect(reports("startplay").map((p) => p.id)).toEqual(["123", "456"]);
   });
   it("单曲循环八轮各发送一次开始和结束，曲尾空闲时间不进入下一轮", async () => {
     service.onTrackLoaded(track, undefined, 236000, true);
@@ -132,7 +148,7 @@ describe("播放日志轮次", () => {
       service.onEnded();
       service.onState(false);
     }
-    expect(reports("startPlay")).toHaveLength(8);
+    expect(reports("startplay")).toHaveLength(8);
     expect(reports("play").map((p) => p.time)).toEqual(Array(8).fill(236));
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -147,7 +163,7 @@ describe("播放日志轮次", () => {
     service.onPosition(0);
     service.onStopped();
     expect(reports("play").map((p) => p.time)).toEqual([10]);
-    expect(reports("startPlay")).toHaveLength(1);
+    expect(reports("startplay")).toHaveLength(1);
   });
   it("主动停止不重复发送，停止后不能重新开启旧轮次", async () => {
     service.onTrackLoaded(track, undefined, 256000, true);
@@ -161,7 +177,7 @@ describe("播放日志轮次", () => {
     service.onState(true);
     service.onPosition(0);
     expect(reports("play").map((p) => p.time)).toEqual([150]);
-    expect(reports("startPlay")).toHaveLength(1);
+    expect(reports("startplay")).toHaveLength(1);
   });
   it("关闭开关和切换账号后不将旧轮次上报给新账号", async () => {
     service.onTrackLoaded(track, undefined, 256000, true);
@@ -171,7 +187,7 @@ describe("播放日志轮次", () => {
     service.onRepeatOneRestart();
     service.onState(true);
     expect(reports("play")).toHaveLength(0);
-    expect(reports("startPlay")).toHaveLength(1);
+    expect(reports("startplay")).toHaveLength(1);
     mocks.enabled = false;
     service.onTrackLoaded(track, undefined, 256000, true);
     await vi.advanceTimersByTimeAsync(10000);

@@ -19,26 +19,31 @@ let current: PlaybackRound | null = null;
 let isPlaying = false;
 
 /**
- * 轮次固定使用开始时选择的协议，网页发送两个动作，NCBL 在结算时上传
+ * 轮次固定使用开始时选择的协议，原版日志发送两个动作，NCBL 在结算时上传
  * @param round - 本轮轻量曲目信息与所属账号
  * @param action - 本轮开始或结束动作
  * @param playedMs - 结束时累计的实际播放毫秒数
  */
-const report = (round: PlaybackRound, action: "startPlay" | "play", playedMs = 0): void => {
-  if (round.mode === "ncbl" && action === "startPlay") return;
+const report = (round: PlaybackRound, action: "startplay" | "play", playedMs = 0): void => {
+  if (round.mode === "ncbl" && action === "startplay") return;
   if (pendingReports >= MAX_PENDING_REPORTS) {
     neteaseLog.warn("播放日志任务过多，本次上报已跳过");
     return;
   }
+  const playedSec = Math.min(round.track.durationSec, Math.max(1, Math.round(playedMs / 1000)));
   pendingReports++;
   void callNetease(round.mode === "ncbl" ? "scrobble_v1" : "scrobble", {
     id: round.track.id,
     resourceType: round.track.resourceType,
     ...(round.mode === "ncbl"
       ? { ...round.track.ncbl, name: round.track.title, total: round.track.durationSec }
-      : { action }),
+      : {
+          action,
+          source: round.track.sourceType,
+          sourceid: round.track.sourceId,
+        }),
     cookie: { ...getNeteaseCookies() },
-    ...(action === "play" ? { time: Math.round(playedMs / 1000) } : {}),
+    ...(action === "play" ? { time: playedSec } : {}),
   })
     .then((response) => {
       if (Number(response.body?.code) !== 200 && response.body?.data !== "success")
@@ -67,7 +72,7 @@ const canReport = (round: PlaybackRound): boolean =>
 const begin = (): void => {
   if (!current || current.started || !canReport(current)) return;
   current.started = true;
-  report(current, "startPlay");
+  report(current, "startplay");
 };
 
 const progress = createPlayProgress<PlaybackRound>({
